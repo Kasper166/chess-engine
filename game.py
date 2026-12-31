@@ -50,6 +50,8 @@ BOARD = [["rd", "nd", "bd", "qd", "kd", "bd","nd", "rd"],
 
 king_position = [(7, 5), (0, 5)]
 
+king_check = [False, False] #white then black
+
 def draw_board():
     screen.fill((0, 0, 0))
     screen.blit(board_img, (0, 0))
@@ -68,14 +70,18 @@ is_piece_selected = False
 piece_selected = ""
 place_piece_selected = (0, 0)
 turn = "l" #zwart = d
+other_turn = "d"
+
 
 
 def update_turn():
-    global turn
+    global turn, other_turn
     if turn == "l":
         turn = "d"
+        other_turn = "l"
     else:
         turn = "l"
+        other_turn = "d"
 
     return None
 
@@ -288,14 +294,14 @@ def get_moves_king(row_index, column_index, piece):
 
     return moves
 
-def get_possible_moves():
+def get_possible_moves(color):
     global KNIGHT_JUMPS, king_position
     possible_moves = dict()
     for row_index in range(len(BOARD)):
         for column_index in range(len(BOARD[row_index])):
 
             piece = BOARD[row_index][column_index]
-            if piece != "":
+            if piece != "" and piece[1] == color:
 
                 if piece[0] == "n":
                     moves = []
@@ -324,13 +330,12 @@ def get_possible_moves():
 
     return possible_moves
 
-possible_moves = get_possible_moves()
-
 def pawn_promotion(row, col):
     return (row == 0 or row == 7) and piece_selected[0] == "p"
 
 def legal_king_moves():
-    global possible_moves, turn
+    global turn, other_turn
+    possible_moves = get_possible_moves(other_turn)
     if turn == "l":
         king_moves = get_moves_king(king_position[0][0], king_position[0][1], "kl")
     else:
@@ -345,36 +350,43 @@ def legal_king_moves():
     return king_moves
 
 
-
-
-
-    return king_moves
-
-
 def move_piece(row, col):
     global is_piece_selected, place_piece_selected, piece_selected, possible_moves
-    
+
+    possible_moves = get_possible_moves(turn)
     
     if possible_moves[place_piece_selected] == None or (row, col) not in possible_moves[place_piece_selected]:
         return None
 
-    king_moves = legal_king_moves()
-    if 
+    
+    if piece_selected[0] == "k":
+        king_moves = legal_king_moves()
+        if (row,col) not in king_moves:
+            return None
+            
+
 
     #checken pawn promotion
     if pawn_promotion(row, col):
         BOARD[row][col] = "q"+ piece_selected[1]
+        is_piece_selected = False
+        BOARD[place_piece_selected[0]][place_piece_selected[1]] = ""
+        update_turn()
+        possible_moves = get_possible_moves(turn)
 
     
-    else:
-        BOARD[row][col] = piece_selected
+    
+    BOARD[row][col] = piece_selected
 
     BOARD[place_piece_selected[0]][place_piece_selected[1]] = ""
     
     is_piece_selected = False
 
+    
+    possible_moves = get_possible_moves(turn)
     update_turn()
-    possible_moves = get_possible_moves()
+    
+
     return None
 
 
